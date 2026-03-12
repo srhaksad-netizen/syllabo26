@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title> syllabo - সিলেবাস ট্র্যাকার</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* ===== লাইট থিম ===== */
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border-radius: 16px;
+            --tab-active: #4F46E5;
+            --tab-inactive: #E5E7EB;
+            --tab-text-active: #FFFFFF;
+            --tab-text-inactive: #6B7280;
+            --red-primary: #EF4444;
+            --red-bg-light: #FEE2E2;
+            --green-primary: #10B981;
+            --green-bg-light: #D1FAE5;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            
+            --app-bg: #F3F4F6;
+            --app-card-bg: #FFFFFF;
+            --app-text-primary: #1F2937;
+            --app-text-secondary: #6B7280;
+            --app-border: #E5E7EB;
+            --app-tab-inactive-bg: #E5E7EB;
+            --app-tab-active-bg: white;
+            --app-progress-bg: #E5E7EB;
+            --app-progress-fill: #4F46E5;
+            --app-hover-bg: #F3F4F6;
+            --app-card-shadow: var(--shadow-sm);
+            --app-user-card-bg: #F9FAFB;
+            --app-countdown-bg: linear-gradient(135deg, #4F46E5, #818CF8);
+            --spinner-bg: rgba(255, 255, 255, 0.9);
+            
+            /* Badge Colors */
+            --badge-red: #EF4444;
+            --badge-blue: #3B82F6;
+            --badge-green: #10B981;
+            --badge-gold: #F59E0B;
+        }
+
+        /* ===== ডার্ক থিম ===== */
+        [data-theme="dark"] {
+            --bg-color: #111827;
+            --card-bg: #1F2937;
+            --text-main: #F9FAFB;
+            --text-muted: #9CA3AF;
+            
+            --app-bg: #111827;
+            --app-card-bg: #1F2937;
+            --app-text-primary: #F9FAFB;
+            --app-text-secondary: #9CA3AF;
+            --app-border: #374151;
+            --app-tab-inactive-bg: #374151;
+            --app-tab-active-bg: #1F2937;
+            --app-progress-bg: #374151;
+            --app-hover-bg: #374151;
+            --app-user-card-bg: #1F2937;
+            --app-card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --app-countdown-bg: linear-gradient(135deg, #3730A3, #4F46E5);
+            
+            --tab-text-inactive: #9CA3AF;
+            --red-bg-light: rgba(239, 68, 68, 0.2);
+            --green-bg-light: rgba(16, 185, 129, 0.2);
+            --spinner-bg: rgba(31, 41, 55, 0.9);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: var(--app-bg);
+            color: var(--app-text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding: 15px;
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== লেআউট অনুপাত: ৩:৭ ===== */
+        .top-section-wrapper {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 0; 
+        }
+
+        .bottom-section-wrapper {
+            flex: 7;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        /* Countdown Section */
+        .countdown-section {
+            background: var(--app-countdown-bg);
+            border-radius: var(--border-radius);
+            padding: 8px 15px;
+            color: white;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .countdown-title { font-size: 0.75rem; font-weight: 500; opacity: 0.9; margin-bottom: 2px; }
+        .countdown-timer {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 4px;
+        }
+        .timer-unit { font-size: 0.7rem; opacity: 0.9; }
+        .timer-separator { font-size: 1rem; opacity: 0.7; }
+
+        /* Merged Profile & Badges Section */
+        .merged-header-section {
+            background: var(--app-card-bg);
+            border-radius: 16px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: var(--app-card-shadow);
+            border: 1px solid var(--app-border);
+            flex: 1; 
+            overflow-y: auto;
+        }
+        
+        .header-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .user-info-mini {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+        .user-avatar-mini {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: var(--app-progress-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid var(--app-border);
+        }
+        .user-avatar-mini svg { width: 18px; height: 18px; stroke: var(--app-text-secondary); fill: none; }
+        .user-avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
+        .user-name-mini {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--app-text-primary);
+        }
+        .user-name-mini span { font-size: 0.65rem; font-weight: 500; color: var(--app-text-secondary); display: block; }
+
+        .badge-summary {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--tab-active);
+            background: var(--app-progress-bg);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        /* Badge Grid Layout */
+        .badge-grid-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--app-border);
+        }
+
+        .badge-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        /* Badge Styles - Square Rounded */
+        .achievement-badge {
+            width: 22px; height: 22px;
+            border-radius: 4px; 
+            background: var(--app-progress-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .achievement-badge svg { width: 12px; height: 12px; stroke: var(--app-text-secondary); fill: none; stroke-width: 3; opacity: 0.5; }
+        
+        /* Active States */
+        .achievement-badge.achieved svg { opacity: 1; stroke: white; }
+        
+        .achievement-badge.badge-red.achieved { background: var(--badge-red); box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3); }
+        .achievement-badge.badge-blue.achieved { background: var(--badge-blue); box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3); }
+        .achievement-badge.badge-green.achieved { background: var(--badge-green); box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3); }
+        
+        /* Special 20th Badge */
+        .achievement-badge.badge-special.achieved {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.5);
+            transform: scale(1.1);
+        }
+        .achievement-badge.badge-special.achieved svg { stroke: white; fill: rgba(255,255,255,0.2); }
+
+        /* Fluid Progress Bar */
+        .fluid-progress-container {
+            width: 100%;
+            height: 5px;
+            background: var(--app-progress-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        .fluid-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: width 0.5s ease-out, background 0.5s ease;
+        }
+
+        /* Tabs */
+        .tab-nav {
+            display: flex;
+            background: var(--app-tab-inactive-bg);
+            padding: 4px;
+            border-radius: 10px;
+            flex-shrink: 0;
+            margin-bottom: 8px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 5px;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--tab-text-inactive);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: var(--app-tab-active-bg);
+            color: var(--tab-active);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Content Sections */
+        .dashboard-sections { flex: 1; position: relative; min-height: 0; }
+        .content-section {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: none; flex-direction: column;
+            animation: fadeIn 0.3s ease;
+        }
+        .content-section.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Cards */
+        .card {
+            background-color: var(--app-card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--app-card-shadow);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--app-border);
+        }
+        .card-header {
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--app-border);
+        }
+        .card-title-row { display: flex; align-items: center; gap: 6px; }
+        .card-icon { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+        .card h3 { font-size: 0.9rem; font-weight: 600; }
+        .percentage-badge { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 12px; background: var(--app-progress-bg); }
+        .card-counter { font-size: 1rem; font-weight: 700; }
+
+        .card-content { flex: 1; overflow-y: auto; padding: 8px; }
+        .card-content::-webkit-scrollbar { width: 4px; }
+        .card-content::-webkit-scrollbar-thumb { background-color: var(--app-border); border-radius: 20px; }
+
+        .topic-list { list-style: none; }
+        .topic-item {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            background-color: var(--app-hover-bg);
+            border: 1px solid transparent;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .topic-item.pending-mode { cursor: pointer; border: 1px dashed var(--app-border); }
+        .topic-item.pending-mode:hover { border-color: var(--red-primary); }
+        .topic-item.completed { background-color: var(--green-bg-light); border-left: 3px solid var(--green-primary); }
+        .topic-item.completed .topic-chapter { color: var(--green-primary); }
+        
+        .topic-item.full-mode { background-color: var(--app-card-bg); border-bottom: 1px solid var(--app-border); border-radius: 0; margin-bottom: 0; }
+        
+        .topic-icon-box { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .topic-icon-box svg { stroke: var(--app-text-primary); fill: none; width: 18px; height: 18px; }
+        
+        .topic-text-box { flex: 1; }
+        .topic-chapter { font-weight: 600; font-size: 0.85rem; line-height: 1.2; margin-bottom: 2px; }
+        .topic-subject { font-size: 0.65rem; color: var(--app-text-secondary); text-transform: uppercase; }
+
+        /* Loading Spinner Overlay */
+        .click-loader {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--spinner-bg);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: inherit; z-index: 5;
+        }
+        .spinner { width: 20px; height: 20px; border: 3px solid var(--app-border); border-top-color: var(--app-progress-fill); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Card Color Variations */
+        .card-red .card-icon { background-color: var(--red-bg-light); color: var(--red-primary); }
+        .card-red .card-counter { color: var(--red-primary); }
+        .card-red .topic-icon-box svg { stroke: var(--red-primary); }
+        .card-red h3 { color: var(--red-primary); }
+
+        .card-green .card-icon { background-color: var(--green-bg-light); color: var(--green-primary); }
+        .card-green .card-counter { color: var(--green-primary); }
+        .card-green h3 { color: var(--green-primary); }
+        .card-green .percentage-badge { background: var(--green-bg-light); color: var(--green-primary); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-box {
+            background: var(--app-card-bg);
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; }
+        
+        .input-box { width: 100%; padding: 12px; font-size: 1rem; border: 2px solid var(--app-border); border-radius: 12px; margin-bottom: 15px; background: var(--app-card-bg); color: var(--app-text-primary); outline: none; }
+        .input-box:focus { border-color: var(--tab-active); }
+        .btn-submit { width: 100%; padding: 12px; background: var(--tab-active); color: white; border: none; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+
+        /* Settings Tabs */
+        .settings-tab-nav { display: flex; background: var(--app-progress-bg); padding: 4px; border-radius: 12px; margin-bottom: 20px; }
+        .settings-tab-btn { flex: 1; padding: 10px 6px; border: none; background: transparent; font-family: inherit; font-size: 0.85rem; font-weight: 600; color: var(--app-text-secondary); border-radius: 8px; cursor: pointer; }
+        .settings-tab-btn.active { background: var(--app-card-bg); color: #4F46E5; }
+        .settings-tab-content { display: none; text-align: left; padding: 10px 5px; }
+        .settings-tab-content.active { display: block; }
+
+        /* Subject Progress */
+        .subject-progress-card { background: var(--app-hover-bg); border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--app-border); }
+        .subject-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .subject-title { font-weight: 650; font-size: 0.9rem; }
+        .subject-stats { font-size: 0.75rem; background: var(--app-card-bg); padding: 3px 8px; border-radius: 20px; border: 1px solid var(--app-border); }
+        .progress-bar-container { width: 100%; height: 8px; background: var(--app-border); border-radius: 20px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--app-progress-fill); border-radius: 20px; width: 0%; transition: width 0.3s ease; }
+        .progress-percent { font-size: 0.8rem; font-weight: 600; color: var(--app-progress-fill); text-align: right; margin-top: 4px; }
+
+        /* Share Button Style */
+        .share-progress-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--badge-blue), var(--tab-active));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .share-progress-btn:active { transform: scale(0.98); }
+
+        /* Developer Profile Card */
+        .developer-profile-card { background: var(--app-hover-bg); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; border: 1px solid var(--app-border); margin-bottom: 16px; }
+        .developer-avatar { width: 70px; height: 70px; border-radius: 50%; overflow: hidden; border: 3px solid var(--tab-active); }
+        .developer-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .developer-name-wrapper { display: flex; align-items: center; gap: 6px; font-size: 1rem; font-weight: 700; }
+        .verified-badge { width: 18px; height: 18px; background: #1DA1F2; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .verified-badge svg { width: 12px; height: 12px; stroke: white; fill: white; }
+        .developer-title { font-size: 0.8rem; color: var(--app-text-secondary); margin-top: -8px; }
+        .contact-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; margin-top: 8px; }
+        .contact-icon { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border-radius: 12px; background: var(--app-card-bg); border: 1px solid var(--app-border); text-decoration: none; color: var(--app-text-primary); transition: all 0.2s; }
+        .contact-icon:hover { background: var(--tab-active); color: white; border-color: var(--tab-active); }
+        .contact-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; }
+        .contact-icon span { font-size: 0.6rem; font-weight: 600; }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn { width: 100%; padding: 10px; background: var(--app-progress-bg); color: var(--app-text-primary); border: 1px solid var(--app-border); border-radius: 12px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; }
+
+        /* Toast */
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--text-main); color: var(--bg-color); padding: 10px 20px; border-radius: 30px; font-size: 0.85rem; opacity: 0; transition: all 0.4s; z-index: 2000; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* Avatar Upload */
+        .avatar-upload-area { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .avatar-preview { width: 50px; height: 50px; border-radius: 50%; background: var(--app-progress-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px solid var(--app-border); }
+        .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .avatar-preview svg { width: 24px; height: 24px; stroke: var(--app-text-secondary); fill: none; }
+        .file-upload-btn { flex: 1; padding: 10px; background: var(--app-progress-bg); border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--app-text-primary); border: 1px solid var(--app-border); }
+
+        /* ====== NEW: Share Instruction Modal ====== */
+        .share-inst-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 2000;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+        .share-inst-modal.active { opacity: 1; visibility: visible; }
+        
+        .inst-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+        .share-inst-modal.active .inst-card { transform: translateY(0); }
+
+        .inst-img-container {
+            width: 100%;
+            height: 200px;
+            background: #f0f0f0;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .inst-img-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        .inst-title { font-size: 1rem; font-weight: 700; color: #333; margin-bottom: 10px; }
+        .inst-desc { font-size: 0.85rem; color: #666; margin-bottom: 20px; line-height: 1.5; }
+
+        .inst-join-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #1877F2;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            transition: background 0.2s;
+        }
+        .inst-join-btn:active { background: #145dbf; }
+
+        .inst-ok-btn {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+        }
+
+        /* ====== NEW: Result Card Modal ====== */
+        .result-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            z-index: 2000;
+            padding: 20px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+        .result-modal.active { opacity: 1; visibility: visible; }
+
+        .result-container {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .result-img-wrapper {
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+        }
+        .result-img-wrapper img { width: 100%; display: block; }
+
+        .result-hint {
+            color: white;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .result-close-btn {
+            margin-top: 15px;
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 10px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        @media (max-width: 480px) {
+            .app-container { padding: 10px; gap: 8px; }
+            .countdown-timer { font-size: 1.2rem; }
+            .contact-icons { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="mainContainer" onclick="handleGlobalTap(event)">
+        
+        <!-- Top Wrapper -->
+        <div class="top-section-wrapper">
+            <!-- Countdown Section -->
+            <header class="countdown-section">
+                <div class="countdown-title">পরীক্ষা শুরু হতে বাকি</div>
+                <div class="countdown-timer">
+                    <span id="days">০০</span><span class="timer-unit">দিন</span>
+                    <span class="timer-separator">:</span>
+                    <span id="hours">০০</span>
+                    <span class="timer-separator">:</span>
+                    <span id="minutes">০০</span>
+                    <span class="timer-separator">:</span>
+                    <span id="seconds">০০</span>
+                </div>
+            </header>
+
+            <!-- Merged Profile & Badges Section -->
+            <div class="merged-header-section">
+                <div class="header-top-row">
+                    <div class="user-info-mini">
+                        <div class="user-avatar-mini" id="avatarDisplayMini">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                        <div class="user-name-mini">
+                            <span id="userNameSpanMini">পরীক্ষার্থী</span>
+                            <span>SSC'26</span>
+                        </div>
+                    </div>
+                    <div class="badge-summary">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span id="progress-percent-text">0%</span>
+                    </div>
+                </div>
+                
+                <!-- Badge Grid -->
+                <div class="badge-grid-wrapper">
+                    <div class="badge-row" id="badge-row-1"></div>
+                    <div class="badge-row" id="badge-row-2"></div>
+                    <div class="fluid-progress-container">
+                        <div class="fluid-progress-fill" id="fluid-progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Wrapper -->
+        <div class="bottom-section-wrapper">
+            <!-- Tab Navigation -->
+            <nav class="tab-nav" id="section-tabs">
+                <button class="tab-btn active" onclick="switchTab('pending')">বাকি আছে</button>
+                <button class="tab-btn" onclick="switchTab('completed')">সম্পূর্ণ হয়েছে</button>
+                <button class="tab-btn" onclick="switchTab('full')">ফুল সিলেবাস</button>
+            </nav>
+
+            <!-- Content Area -->
+            <main class="dashboard-sections">
+                <!-- Section 1 -->
+                <section id="tab-pending" class="content-section active">
+                    <div class="card card-red">
+                        <div class="card-header">
+                            <div class="card-title-row">
+                                <div class="card-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                </div>
+                                <h3>বাকি আছে</h3>
+                            </div>
+                            <div class="card-counter" id="pending-counter">০</div>
+                        </div>
+                        <div class="card-header" style="border-top: 1px solid var(--app-border); padding-top: 5px; justify-content: flex-end;">
+                            <span class="percentage-badge" id="pending-percent">0%</span>
+                        </div>
+                        <div class="card-content">
+                            <ul class="topic-list" id="pending-list"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 2 -->
+                <section id="tab-completed" class="content-section">
+                    <div class="card card-green">
+                        <div class="card-header">
+                            <div class="card-title-row">
+                                <div class="card-icon">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                </div>
+                                <h3>সম্পূর্ণ হয়েছে</h3>
+                            </div>
+                            <div class="card-counter" id="completed-counter">০</div>
+                        </div>
+                        <div class="card-header" style="border-top: 1px solid var(--app-border); padding-top: 5px; justify-content: flex-end;">
+                            <span class="percentage-badge" id="completed-percent">0%</span>
+                        </div>
+                        <div class="card-content">
+                            <ul class="topic-list" id="completed-list">
+                                <li class="topic-item" style="justify-content:center; color:var(--app-text-muted);">খালি</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 3 -->
+                <section id="tab-full" class="content-section">
+                    <div class="card" id="syllabus-card">
+                        <div class="card-header">
+                            <div class="card-title-row">
+                                <div class="card-icon" style="background: var(--app-progress-bg);">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                                </div>
+                                <h3>ফুল সিলেবাস</h3>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <ul class="topic-list" id="full-syllabus-list"></ul>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="profile-modal">
+        <div class="modal-box">
+            <div class="modal-title">⚙️ সেটিংস</div>
+            
+            <div class="settings-tab-nav">
+                <button class="settings-tab-btn active" data-settings-tab="tab1">অগ্রগতি</button>
+                <button class="settings-tab-btn" data-settings-tab="tab2">অন্যান্য</button>
+            </div>
+
+            <!-- Tab 1 -->
+            <div id="settings-tab1" class="settings-tab-content active">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3v18"/><rect x="7" y="7" width="4" height="12"/><rect x="13" y="4" width="4" height="15"/><rect x="19" y="9" width="4" height="10"/></svg>
+                    <span style="font-weight:600; font-size:0.9rem;">বিষয়ভিত্তিক অগ্রগতি</span>
+                </div>
+                <div id="subjectProgressListDynamic"></div>
+                
+                <!-- Share Button Trigger -->
+                <button class="share-progress-btn" onclick="openShareInstruction()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                    অগ্রগতি শেয়ার করুন
+                </button>
+            </div>
+
+            <!-- Tab 2 -->
+            <div id="settings-tab2" class="settings-tab-content">
+                <button class="theme-toggle-btn" onclick="toggleTheme()">
+                    <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    <span id="theme-text">ডার্ক মোড চালু করুন</span>
+                </button>
+
+                <div style="margin-bottom:15px;">
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span style="font-weight:600; font-size:0.85rem;">প্রোফাইল</span>
+                    </div>
+                    <input type="text" id="profile-name-input" class="input-box" placeholder="আপনার নাম লিখুন">
+                    <div class="avatar-upload-area">
+                        <div class="avatar-preview" id="avatarPreview"></div>
+                        <label for="file-input" class="file-upload-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"></path></svg>
+                            ছবি আপলোড
+                        </label>
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                    </div>
+                    <button class="btn-submit" id="save-profile-btn">প্রোফাইল সংরক্ষণ</button>
+                </div>
+
+                <div>
+                    <div class="developer-profile-card">
+                        <div class="developer-avatar">
+                            <img src="https://i.postimg.cc/4Nm3sVGc/20260304-051242.jpg" alt="Dev">
+                        </div>
+                        <div class="developer-name-wrapper">
+                            মোঃ খালিদ সাইফুল্লাহ্
+                            <span class="verified-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                        </div>
+                        <div class="developer-title">লিড ডেভেলপার</div>
+                        <div class="contact-icons">
+                            <a href="https://www.facebook.com/khalid6x" target="_blank" class="contact-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                                <span>Facebook</span>
+                            </a>
+                            <a href="https://wa.me/8801736711564" target="_blank" class="contact-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a1.999 1.999 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.574 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                                <span>WhatsApp</span>
+                            </a>
+                            <a href="https://chithi.me/khalid6x" target="_blank" class="contact-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                <span>Chithi</span>
+                            </a>
+                            <a href="mailto:khalid.edu6@yahoo.com" class="contact-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"></path></svg>
+                                <span>Email</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-submit" id="cancel-profile-btn" style="background:#9CA3AF; margin-top:10px;">বন্ধ করুন</button>
+        </div>
+    </div>
+
+    <!-- NEW: Share Instruction Modal -->
+    <div class="share-inst-modal" id="share-instruction-modal">
+        <div class="inst-card">
+            <div class="inst-img-container">
+                <img src="https://i.postimg.cc/NGnGy5FD/IMG-20251209-193104-069.jpg" alt="Instruction">
+            </div>
+            <h3 class="inst-title">স্ক্রিনশট নিয়ে শেয়ার করুন</h3>
+            <p class="inst-desc">
+                আপনার অগ্রগতির কার্ডটি দেখতে নিচের "ঠিক আছে" বাটনে ক্লিক করুন। এরপর স্ক্রিনশট নিয়ে যেকোনো জায়গায় শেয়ার করতে পারবেন।
+            </p>
+            
+            <a href="https://www.facebook.com/groups/ssc26.trikso" target="_blank" class="inst-join-btn">
+                🚀 অফিসিয়াল গ্রুপে শেয়ার করুন
+            </a>
+            
+            <button class="inst-ok-btn" onclick="showResultCard()">ঠিক আছে</button>
+        </div>
+    </div>
+
+    <!-- NEW: Result Display Modal -->
+    <div class="result-modal" id="result-display-modal">
+        <div class="result-container">
+            <div class="result-hint">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                স্ক্রিনশট নিন এবং শেয়ার করুন
+            </div>
+            <div class="result-img-wrapper">
+                <img id="canvas-result-img" src="" alt="Progress Card">
+            </div>
+            <button class="result-close-btn" onclick="closeResultModal()">বন্ধ করুন</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast-msg">মেসেজ</div>
+
+    <script>
+        // ---------- Data ----------
+        const rawSyllabusData = [ 
+            { subject: "বাংলা প্রথম পত্র", chapter: "প্রত্যুপকার" }, { subject: "বাংলা প্রথম পত্র", chapter: "সুভা" }, { subject: "বাংলা প্রথম পত্র", chapter: "বইপড়া" }, { subject: "বাংলা প্রথম পত্র", chapter: "আম-আঁটির ভেঁপু" }, { subject: "বাংলা প্রথম পত্র", chapter: "মানুষ মুহম্মদ (স.)" }, { subject: "বাংলা প্রথম পত্র", chapter: "নিমগাছ" }, { subject: "বাংলা প্রথম পত্র", chapter: "শিক্ষা ও মনুষ্যত্ব" }, { subject: "বাংলা প্রথম পত্র", chapter: "প্রবাস বন্ধু" }, { subject: "বাংলা প্রথম পত্র", chapter: "একুশের গল্প" }, { subject: "বাংলা প্রথম পত্র", chapter: "কপোতাক্ষ নদ" }, { subject: "বাংলা প্রথম পত্র", chapter: "জীবন বিনিময়" }, { subject: "বাংলা প্রথম পত্র", chapter: "উমর ফারুক" }, { subject: "বাংলা প্রথম পত্র", chapter: "সেইদিন এই মাঠ" }, { subject: "বাংলা প্রথম পত্র", chapter: "বৃষ্টি" }, { subject: "বাংলা প্রথম পত্র", chapter: "আমি কোনো আগন্তুক নই" }, { subject: "বাংলা প্রথম পত্র", chapter: "তোমাকে পাওয়ার জন্য হে স্বাধীনতা" }, { subject: "বাংলা প্রথম পত্র", chapter: "বোশেখ" }, { subject: "বাংলা প্রথম পত্র", chapter: "১৯৭১" },
+            { subject: "বাংলা দ্বিতীয় পত্র", chapter: "ধ্বনি ও বর্ণ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "স্বরধ্বনি" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "ব্যঞ্জনধ্বনি" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "বর্ণের উচ্চারণ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "শব্দ ও পদের গঠন" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "উপসর্গ দিয়ে শব্দ গঠন" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "প্রত্যয় দিয়ে শব্দ গঠন" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "সমাস প্রক্রিয়ায় শব্দ গঠন" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "শব্দের শ্রেণিবিভাগ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "বিশেষ্য" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "সর্বনাম" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "বিশেষণ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "ক্রিয়া" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "ক্রিয়া বিশেষণ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "অনুসর্গ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "যোজক" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "আবেগ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "বাক্যের অংশ ও শ্রেণিবিভাগ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "বাক্যের বর্গ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "উদ্দেশ্য ও বিধেয়" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "সরল, জটিল ও যৌগিক বাক্য" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "বাগর্থ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "বাগধারা" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "প্রতিশব্দ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "বিপরীত শব্দ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "শব্দজোড়" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "অনুচ্ছেদ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "সারাংশ ও সারমর্ম" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "ভাব-সম্প্রসারণ" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "চিঠিপত্র" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "সংবাদ প্রতিবেদন" }, { subject: "বাংলা দ্বিতীয় পত্র", chapter: "প্রবন্ধ রচনা" },
+            { subject: "গণিত", chapter: "সেট ও ফাংশন" }, { subject: "গণিত", chapter: "বীজগাণিতিক রাশি" }, { subject: "গণিত", chapter: "ব্যবহারিক জ্যামিতি" }, { subject: "গণিত", chapter: "বৃত্ত" }, { subject: "গণিত", chapter: "ত্রিকোণমিতিক অনুপাত" }, { subject: "গণিত", chapter: "বীজগাণিতিক অনুপাত ও সমানুপাত" }, { subject: "গণিত", chapter: "পরিমিতি" }, { subject: "গণিত", chapter: "পরিসংখ্যান" },
+            { subject: "উচ্চতর গণিত", chapter: "বীজগাণিতিক রাশি" }, { subject: "উচ্চতর গণিত", chapter: "অসীম ধারা" }, { subject: "উচ্চতর গণিত", chapter: "ত্রিকোণমিতি" }, { subject: "উচ্চতর গণিত", chapter: "সূচকীয় ও লগারিদমীয় ফাংশন" }, { subject: "উচ্চতর গণিত", chapter: "দ্বিপদী বিস্তৃতি" }, { subject: "উচ্চতর গণিত", chapter: "স্থানাঙ্ক জ্যামিতি" }, { subject: "উচ্চতর গণিত", chapter: "সমতলীয় ভেক্টর" }, { subject: "উচ্চতর গণিত", chapter: "সম্ভাবনা" },
+            { subject: "জীববিজ্ঞান", chapter: "জীবন পাঠ" }, { subject: "জীববিজ্ঞান", chapter: "জীবকোষ ও টিস্যু" }, { subject: "জীববিজ্ঞান", chapter: "কোষ বিভাজন" }, { subject: "জীববিজ্ঞান", chapter: "জীবনীশক্তি" }, { subject: "জীববিজ্ঞান", chapter: "জীবে প্রজনন" }, { subject: "জীববিজ্ঞান", chapter: "জীবের বংশগতি ও বিবর্তন" }, { subject: "জীববিজ্ঞান", chapter: "জীবের পরিবেশ" },
+            { subject: "রসায়ন", chapter: "পদার্থের গঠন" }, { subject: "রসায়ন", chapter: "পর্যায় সারণি" }, { subject: "রসায়ন", chapter: "রাসায়নিক বন্ধন" }, { subject: "রসায়ন", chapter: "মোলের ধারণা" }, { subject: "রসায়ন", chapter: "রাসায়নিক বিক্রিয়া" }, { subject: "রসায়ন", chapter: "খনিজ সম্পদ : জীবাশ্ম (আংশিক)" },
+            { subject: "পদার্থবিজ্ঞান", chapter: "ভৌত রাশি এবং তাদের পরিমাপ" }, { subject: "পদার্থবিজ্ঞান", chapter: "গতি" }, { subject: "পদার্থবিজ্ঞান", chapter: "বল" }, { subject: "পদার্থবিজ্ঞান", chapter: "কাজ, ক্ষমতা ও শক্তি" }, { subject: "পদার্থবিজ্ঞান", chapter: "তরঙ্গ ও শব্দ" }, { subject: "পদার্থবিজ্ঞান", chapter: "আলোর প্রতিফলন" }, { subject: "পদার্থবিজ্ঞান", chapter: "স্থির বিদ্যুৎ" },
+            { subject: "বাংলাদেশ ও বিশ্বপরিচয়", chapter: "বাংলাদেশের স্বাধীনতা" }, { subject: "বাংলাদেশ ও বিশ্বপরিচয়", chapter: "সৌরজগৎ ও ভূমণ্ডল" }, { subject: "বাংলাদেশ ও বিশ্বপরিচয়", chapter: "রাষ্ট্র, নাগরিকতা ও আইন" }, { subject: "বাংলাদেশ ও বিশ্বপরিচয়", chapter: "জাতীয় সম্পদ" }, { subject: "বাংলাদেশ ও বিশ্বপরিচয়", chapter: "অর্থনৈতিক নির্দেশকসমূহ" }, { subject: "বাংলাদেশ ও বিশ্বপরিচয়", chapter: "বাংলাদেশের পরিবার কাঠামো" },
+            { subject: "তথ্য ও যোগাযোগ প্রযুক্তি", chapter: "কম্পিউটার রক্ষণাবেক্ষণ ও সাইবার নিরাপত্তা" }, { subject: "তথ্য ও যোগাযোগ প্রযুক্তি", chapter: "আমার লেখালেখি ও হিসাব" }, { subject: "তথ্য ও যোগাযোগ প্রযুক্তি", chapter: "মাল্টিমিডিয়া ও গ্রাফিক্স" }, { subject: "তথ্য ও যোগাযোগ প্রযুক্তি", chapter: "প্রোগ্রামিংয়ের মাধ্যমে সমস্যার সমাধান" },
+            { subject: "ইংরেজি প্রথম পত্র", chapter: "Unit-1: Sense of Self" }, { subject: "ইংরেজি প্রথম পত্র", chapter: "Unit-2: Climate Change" }, { subject: "ইংরেজি প্রথম পত্র", chapter: "Unit-3: Pastimes" }, { subject: "ইংরেজি প্রথম পত্র", chapter: "Unit-6: Our Neighbours" }, { subject: "ইংরেজি প্রথম পত্র", chapter: "Unit-10: Dreams" }, { subject: "ইংরেজি প্রথম পত্র", chapter: "Unit-11: English Literature" }, { subject: "ইংরেজি প্রথম পত্র", chapter: "Unit-13: Loneliness" }, { subject: "ইংরেজি প্রথম পত্র", chapter: "Unit-16: Graffiti" },
+            { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Gap filling" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Substitution table" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Right form of Verbs" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Changing sentences" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Tag questions" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Suffixes and Prefixes" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Preposition" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Connectors" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Punctuation" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Paragraph" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "E-mail/Letter" }, { subject: "ইংরেজি দ্বিতীয় পত্র", chapter: "Composition" },
+            { subject: "ইসলাম শিক্ষা", chapter: "আকাইদ •" }, { subject: "ইসলাম শিক্ষা", chapter: "শরিয়তের উৎস •" }, { subject: "ইসলাম শিক্ষা", chapter: "ইবাদত •" }, { subject: "ইসলাম শিক্ষা", chapter: "আখলাক •" }, { subject: "ইসলাম শিক্ষা", chapter: "আদর্শ জীবনচরিত •" }
+        ];
+
+        // --- Helpers ---
+        function toBengaliNumber(number) {
+            const bengaliDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return number.toString().split('').map(digit => bengaliDigits[digit]).join('');
+        }
+        function showToast(msg) {
+            const toast = document.getElementById('toast-msg');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+        
+        // --- Random Logic ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- Theme Logic ---
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+        }
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeUI(newTheme);
+        }
+        function updateThemeUI(theme) {
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+            if (theme === 'dark') {
+                icon.innerHTML = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+                text.innerText = "লাইট মোড চালু করুন";
+            } else {
+                icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+                text.innerText = "ডার্ক মোড চালু করুন";
+            }
+        }
+
+        // --- Storage ---
+        const STORAGE_KEY = 'syllabusProgress_v8';
+        function getCompletedIds() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            return stored ? new Set(JSON.parse(stored)) : new Set();
+        }
+        function saveCompleted(id) {
+            const set = getCompletedIds();
+            set.add(id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+        }
+
+        // --- Triple Click Global ---
+        let globalTapCount = 0;
+        let globalTapTimer = null;
+        function handleGlobalTap(event) {
+            const isChapterItem = event.target.closest('.topic-item');
+            if (isChapterItem) return;
+            globalTapCount++;
+            if (globalTapCount === 1) {
+                globalTapTimer = setTimeout(() => globalTapCount = 0, 1000);
+            } else if (globalTapCount === 3) {
+                clearTimeout(globalTapTimer);
+                globalTapCount = 0;
+                openSettingsModal();
+            }
+        }
+
+        // --- Subject Icons ---
+        function getSubjectIcon(subject) {
+            let svg = '';
+            if (subject.includes("বাংলা")) svg = `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>`;
+            else if (subject.includes("ইংরেজি")) svg = `<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>`;
+            else if (subject.includes("গণিত")) svg = `<rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16" y2="18"></line>`;
+            else if (subject.includes("উচ্চতর")) svg = `<path d="M12 20l9-9-9-9"></path><path d="M7 17h14"></path>`;
+            else if (subject.includes("পদার্থ")) svg = `<circle cx="12" cy="12" r="3"></circle><path d="M12 2v20"></path><path d="M2 12h20"></path>`;
+            else if (subject.includes("রসায়ন")) svg = `<path d="M10 2v7.31"></path><path d="M14 9.3V1.99"></path><path d="M8.5 2h7"></path><path d="M14 9.3a6.5 6.5 0 1 1-4 0"></path>`;
+            else if (subject.includes("জীব")) svg = `<path d="M2 15a6 6 0 0 1 6-6"></path><path d="M22 9a6 6 0 0 1-6 6"></path>`;
+            else if (subject.includes("বাংলাদেশ")) svg = `<polygon points="1 6 1 22 8 18 16 6 23 22 23 6 16 18"></polygon>`;
+            else if (subject.includes("তথ্য")) svg = `<rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line>`;
+            else if (subject.includes("ইসলাম")) svg = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+            else svg = `<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>`;
+            return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
+        }
+
+        // --- Tab Switching ---
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        };
+
+        // --- Badge Rendering ---
+        function renderBadges(percent) {
+            const row1 = document.getElementById('badge-row-1');
+            const row2 = document.getElementById('badge-row-2');
+            row1.innerHTML = '';
+            row2.innerHTML = '';
+            
+            for (let i = 1; i <= 20; i++) {
+                const badge = document.createElement('span');
+                const levelPercent = i * 5;
+                const isAchieved = percent >= levelPercent;
+                
+                badge.className = 'achievement-badge';
+                if (isAchieved) badge.classList.add('achieved');
+                
+                if (i <= 5) badge.classList.add('badge-red');
+                else if (i <= 10) badge.classList.add('badge-blue');
+                else if (i < 20) badge.classList.add('badge-green');
+                else badge.classList.add('badge-special');
+                
+                if (i === 20) {
+                     badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`;
+                } else {
+                     badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+                }
+
+                badge.title = `${levelPercent}% সম্পন্ন`;
+                if (i <= 10) row1.appendChild(badge);
+                else row2.appendChild(badge);
+            }
+
+            let barColor;
+            if (percent <= 25) barColor = 'var(--badge-red)';
+            else if (percent <= 50) barColor = 'var(--badge-blue)';
+            else if (percent < 100) barColor = 'var(--badge-green)';
+            else barColor = 'var(--badge-gold)';
+
+            const fluidFill = document.getElementById('fluid-progress-fill');
+            fluidFill.style.width = percent + '%';
+            fluidFill.style.background = barColor;
+            
+            document.getElementById('progress-percent-text').innerText = `${percent}%`;
+        }
+
+        // --- Topic Item Logic ---
+        function setupTripleClick(itemElement, itemData) {
+            let clickCount = 0;
+            let clickTimer = null;
+            itemElement.addEventListener('click', function(e) {
+                e.preventDefault();
+                clickCount++;
+                if (clickCount === 1) {
+                    clickTimer = setTimeout(() => clickCount = 0, 1000);
+                } else if (clickCount === 3) {
+                    clearTimeout(clickTimer);
+                    clickCount = 0;
+                    processCompletion(itemElement, itemData);
+                }
+            });
+        }
+
+        function processCompletion(itemElement, itemData) {
+            const loader = document.createElement('div');
+            loader.className = 'click-loader';
+            loader.innerHTML = '<div class="spinner"></div>';
+            itemElement.appendChild(loader);
+            setTimeout(() => {
+                loader.remove();
+                if (itemData && itemData.id) {
+                    saveCompleted(itemData.id);
+                    renderAllLists(); 
+                    showToast("সফলভাবে সম্পন্ন হয়েছে!");
+                }
+            }, 800);
+        }
+
+        // --- Rendering Lists ---
+        let syllabusData = rawSyllabusData.map((item, index) => ({ ...item, id: `item_${index}` }));
+
+        function createTopicItem(item, viewType) {
+            const li = document.createElement('li');
+            const iconHTML = getSubjectIcon(item.subject);
+            
+            if (viewType === 'full') {
+                li.className = 'topic-item full-mode';
+                const iconBox = document.createElement('div'); iconBox.className = 'topic-icon-box'; iconBox.innerHTML = iconHTML;
+                const textBox = document.createElement('div'); textBox.className = 'topic-text-box';
+                const chapDiv = document.createElement('div'); chapDiv.className = 'topic-chapter'; chapDiv.innerText = item.chapter;
+                textBox.appendChild(chapDiv);
+                li.appendChild(iconBox); li.appendChild(textBox); li.dataset.id = item.id;
+            } else if (viewType === 'pending') {
+                li.className = 'topic-item pending-mode';
+                const iconBox = document.createElement('div'); iconBox.className = 'topic-icon-box'; iconBox.innerHTML = iconHTML;
+                const textBox = document.createElement('div'); textBox.className = 'topic-text-box';
+                const chapDiv = document.createElement('div'); chapDiv.className = 'topic-chapter'; chapDiv.innerText = item.chapter;
+                textBox.appendChild(chapDiv);
+                li.appendChild(iconBox); li.appendChild(textBox);
+                setupTripleClick(li, item);
+            } else {
+                li.className = 'topic-item completed';
+                const iconBox = document.createElement('div'); iconBox.className = 'topic-icon-box'; iconBox.innerHTML = iconHTML;
+                const textBox = document.createElement('div'); textBox.className = 'topic-text-box';
+                const chapDiv = document.createElement('div'); chapDiv.className = 'topic-chapter'; chapDiv.innerText = item.chapter;
+                textBox.appendChild(chapDiv);
+                li.appendChild(iconBox); li.appendChild(textBox);
+            }
+            return li;
+        }
+
+        function renderAllLists() {
+            const pendingList = document.getElementById('pending-list');
+            const completedList = document.getElementById('completed-list');
+            const fullList = document.getElementById('full-syllabus-list');
+            const completedIds = getCompletedIds();
+            
+            pendingList.innerHTML = ''; completedList.innerHTML = ''; fullList.innerHTML = '';
+            let pendingCount = 0, completedCount = 0;
+            
+            syllabusData.forEach(item => {
+                const isCompleted = completedIds.has(item.id);
+                const fullItem = createTopicItem(item, 'full');
+                if (isCompleted) fullItem.classList.add('completed');
+                fullList.appendChild(fullItem);
+                
+                if (isCompleted) {
+                    completedList.appendChild(createTopicItem(item, 'completed'));
+                    completedCount++;
+                } else {
+                    pendingList.appendChild(createTopicItem(item, 'pending'));
+                    pendingCount++;
+                }
+            });
+            
+            if (completedCount === 0) completedList.innerHTML = '<li class="topic-item" style="justify-content:center; color:var(--app-text-secondary);">খালি</li>';
+            
+            updateCounters(pendingCount, completedCount);
+            const total = pendingCount + completedCount;
+            const percent = total > 0 ? Math.floor((completedCount / total) * 100) : 0;
+            renderBadges(percent);
+            renderSubjectProgress();
+        }
+
+        function updateCounters(pending, completed) {
+            const total = pending + completed;
+            document.getElementById('pending-counter').innerText = toBengaliNumber(pending);
+            document.getElementById('completed-counter').innerText = toBengaliNumber(completed);
+            document.getElementById('pending-percent').innerText = (total > 0 ? ((pending / total) * 100).toFixed(1) : 0) + "%";
+            document.getElementById('completed-percent').innerText = (total > 0 ? ((completed / total) * 100).toFixed(1) : 0) + "%";
+        }
+
+        function updateCountdown() {
+            const now = new Date();
+            let target = new Date(now.getFullYear(), 3, 21, 0, 0, 0); 
+            if (now > target) target.setFullYear(now.getFullYear() + 1);
+            const diff = target - now;
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('days').innerText = toBengaliNumber(d);
+            document.getElementById('hours').innerText = toBengaliNumber(h.toString().padStart(2, '0'));
+            document.getElementById('minutes').innerText = toBengaliNumber(m.toString().padStart(2, '0'));
+            document.getElementById('seconds').innerText = toBengaliNumber(s.toString().padStart(2, '0'));
+        }
+
+        // --- Profile Logic ---
+        const PROFILE_KEY = 'userProfile_v4';
+        let userProfile = { name: 'পরীক্ষার্থী', avatarData: null };
+        function loadProfile() {
+            const stored = localStorage.getItem(PROFILE_KEY);
+            if (stored) { try { userProfile = JSON.parse(stored); } catch (e) {} }
+            updateProfileUI();
+        }
+        function saveProfile(p) { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); userProfile = p; updateProfileUI(); }
+        function updateProfileUI() {
+            document.getElementById('userNameSpanMini').innerText = userProfile.name || 'পরীক্ষার্থী';
+            const avMini = document.getElementById('avatarDisplayMini');
+            const avPrev = document.getElementById('avatarPreview');
+            const defSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+            
+            avMini.innerHTML = userProfile.avatarData ? `<img src="${userProfile.avatarData}" alt="avatar">` : defSvg;
+            avPrev.innerHTML = userProfile.avatarData ? `<img src="${userProfile.avatarData}" alt="avatar">` : defSvg;
+        }
+
+        // --- Modal & Settings ---
+        function openSettingsModal() {
+            document.getElementById('profile-name-input').value = userProfile.name || '';
+            updateProfileUI();
+            renderSubjectProgress();
+            document.getElementById('profile-modal').classList.add('active');
+        }
+        function closeProfileModal() { document.getElementById('profile-modal').classList.remove('active'); }
+        
+        function initSettingsTabs() {
+            document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    document.querySelectorAll('.settings-tab-content').forEach(c => c.classList.remove('active'));
+                    document.getElementById(`settings-${this.dataset.settingsTab}`).classList.add('active');
+                });
+            });
+        }
+
+        function renderSubjectProgress() {
+            const container = document.getElementById('subjectProgressListDynamic');
+            if(!container) return;
+            const completedIds = getCompletedIds();
+            const map = new Map();
+            syllabusData.forEach(item => {
+                if (!map.has(item.subject)) map.set(item.subject, { total: 0, completed: 0 });
+                const stat = map.get(item.subject);
+                stat.total++;
+                if (completedIds.has(item.id)) stat.completed++;
+            });
+            let html = '';
+            map.forEach((stat, sub) => {
+                const p = stat.total > 0 ? Math.round((stat.completed / stat.total) * 100) : 0;
+                html += `<div class="subject-progress-card">
+                    <div class="subject-header"><span class="subject-title">${sub}</span><span class="subject-stats">${toBengaliNumber(stat.completed)}/${toBengaliNumber(stat.total)}</span></div>
+                    <div class="progress-bar-container"><div class="progress-bar-fill" style="width: ${p}%;"></div></div>
+                    <div class="progress-percent">${toBengaliNumber(p)}% সম্পন্ন</div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- NEW: Share Logic Flow ---
+        
+        // Step 1: Open Instruction Modal
+        window.openShareInstruction = function() {
+            document.getElementById('share-instruction-modal').classList.add('active');
+        };
+
+        // Step 2: Generate Card and Show Result Modal
+        window.showResultCard = function() {
+            // Hide Instruction Modal
+            document.getElementById('share-instruction-modal').classList.remove('active');
+            
+            // Generate Canvas
+            const completedIds = getCompletedIds();
+            const total = syllabusData.length;
+            const completed = completedIds.size;
+            const percent = total > 0 ? Math.floor((completed / total) * 100) : 0;
+            const name = userProfile.name || 'পরীক্ষার্থী';
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 500;
+            canvas.height = 500;
+            const ctx = canvas.getContext('2d');
+
+            // Background
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, 500, 500);
+
+            // Watermark Background
+            ctx.globalAlpha = 0.05;
+            ctx.fillStyle = "#000000";
+            ctx.font = "bold 100px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("syllabo", 250, 300);
+            ctx.globalAlpha = 1.0;
+
+            // Top Header
+            ctx.fillStyle = "#6B7280";
+            ctx.font = "600 24px 'Hind Siliguri', sans-serif";
+            ctx.fillText("আমার সিলেবাস", 250, 180);
+
+            // Percent Value
+            ctx.fillStyle = "#1F2937";
+            ctx.font = "bold 120px sans-serif";
+            ctx.fillText(percent + "%", 250, 300);
+
+            // Bottom Text
+            ctx.fillStyle = "#6B7280";
+            ctx.font = "600 24px 'Hind Siliguri', sans-serif";
+            ctx.fillText("শেষ হয়েছে!", 250, 360);
+
+            // User Info
+            ctx.fillStyle = "#9CA3AF";
+            ctx.font = "500 16px 'Hind Siliguri', sans-serif";
+            ctx.fillText(name + " | SSC'26", 250, 410);
+
+            // Footer Watermark
+            ctx.fillStyle = "#D1D5DB";
+            ctx.font = "600 14px 'Hind Siliguri', sans-serif";
+            ctx.fillText("syllabo SSC", 250, 460);
+
+            // Set Image Source
+            const imgElement = document.getElementById('canvas-result-img');
+            imgElement.src = canvas.toDataURL();
+
+            // Show Result Modal
+            document.getElementById('result-display-modal').classList.add('active');
+        };
+
+        // Step 3: Close Result Modal
+        window.closeResultModal = function() {
+            document.getElementById('result-display-modal').classList.remove('active');
+        };
+
+        // --- Event Listeners ---
+        document.getElementById('save-profile-btn').addEventListener('click', () => {
+            const newName = document.getElementById('profile-name-input').value.trim();
+            if (newName) userProfile.name = newName;
+            saveProfile(userProfile);
+            showToast('সংরক্ষিত হয়েছে');
+        });
+        document.getElementById('cancel-profile-btn').addEventListener('click', closeProfileModal);
+        document.getElementById('file-input').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => { userProfile.avatarData = ev.target.result; updateProfileUI(); };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            shuffleArray(syllabusData); 
+            renderAllLists();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            loadProfile();
+            initSettingsTabs();
+        });
+
+        window.handleGlobalTap = handleGlobalTap;
+        window.toggleTheme = toggleTheme;
+        window.switchTab = switchTab;
+    </script>
+</body>
+</html>
